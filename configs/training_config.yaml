@@ -1,0 +1,97 @@
+# Training Configuration for Energy Demand Forecasting
+
+# Data Configuration
+data:
+  use_synthetic_data: true
+  data_days: 365
+  base_consumption: 50.0
+  seasonal_amplitude: 10.0
+  noise_std: 2.0
+  train_split: 0.8
+  data_path: "data/processed/energy_data.csv"
+
+# Model Configuration
+model:
+  window_size: 7  # Days of historical data for prediction
+  hidden_size: 64
+  num_layers: 2
+  dropout: 0.2
+  learning_rate: 0.001
+  batch_size: 32
+  epochs: 100
+
+# Student Model Configuration (for distillation)
+student_model:
+  hidden_size: 32
+  num_layers: 1
+
+# Compression Configuration
+compression:
+  train_quantized: true
+  train_pruned: true
+  train_distilled: true
+  pruning_sparsity: 0.2
+  distillation_epochs: 50
+
+# Training Configuration
+training:
+  seed: 42
+  device: "cpu"  # cpu, cuda, mps
+  validation_split: 0.2
+
+# Export Configuration
+export:
+  export_dir: "assets/models"
+  results_dir: "assets/results"
+  formats: ["onnx", "tflite", "coreml", "openvino"]
+
+# Evaluation Configuration
+evaluation:
+  test_days: 100
+  benchmark_runs: 100
+  warmup_runs: 10
+  noise_levels: [0.01, 0.05, 0.1, 0.2]
+
+# IoT Configuration
+iot:
+  mqtt:
+    broker_host: "localhost"
+    broker_port: 1883
+    topics: ["sensors/energy/+/reading"]
+    username: null
+    password: null
+  
+  websocket:
+    uri: "ws://localhost:8765"
+  
+  sensors:
+    update_interval: 900  # 15 minutes in seconds
+    buffer_size: 1000
+
+# Edge Device Configuration
+edge_devices:
+  raspberry_pi:
+    cpu_cores: 4
+    memory_mb: 4096
+    storage_mb: 32000
+    power_consumption_w: 3.5
+  
+  jetson_nano:
+    cpu_cores: 4
+    memory_mb: 4096
+    storage_mb: 16000
+    power_consumption_w: 10.0
+  
+  android_device:
+    cpu_cores: 8
+    memory_mb: 8192
+    storage_mb: 128000
+    power_consumption_w: 5.0
+
+# Performance Targets
+performance_targets:
+  max_latency_ms: 100
+  min_throughput_fps: 10
+  max_memory_mb: 100
+  max_model_size_mb: 50
+  target_accuracy_r2: 0.8
